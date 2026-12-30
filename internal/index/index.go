@@ -104,7 +104,14 @@ func (idx *Indexer) Scan() error {
 			return err
 		}
 		for _, a := range installed {
-			apps = append(apps, &store.App{Path: a.Path, Name: a.Name, ID: a.ID})
+			app := &store.App{Path: a.Path, Name: a.Name, ID: a.ID}
+			// 提取中文本地化名称作为检索别名（如 WeChat → 微信），
+			// 使中文、拼音全拼、首字母均可命中
+			if alias := localizedChineseName(a.Path); alias != "" && !strings.EqualFold(alias, a.Name) {
+				app.Alias = alias
+				app.AliasPinyinFull, app.AliasPinyinFirst = generatePinyin(alias)
+			}
+			apps = append(apps, app)
 		}
 	}
 

@@ -145,18 +145,27 @@ func (idx *Indexer) allAppsByUsage() []SearchResult {
 
 // matchScore 计算应用与查询的匹配分数。
 // 返回 -1 表示不匹配。
-// 分数越小匹配越好：
+// 名称与中文别名分别评分，取更优者（别名匹配精度与名称一致）。
+func matchScore(app *store.App, q string) int {
+	score := scoreText(strings.ToLower(app.Name), app.PinyinFull, app.PinyinFirst, q)
+	if app.Alias != "" {
+		// 任一命中即视为匹配，取更优（更小）的非负分数；
+		// 别名未命中（-1）不覆盖名称已命中的分数
+		if aliasScore := scoreText(strings.ToLower(app.Alias), app.AliasPinyinFull, app.AliasPinyinFirst, q); aliasScore >= 0 && (score < 0 || aliasScore < score) {
+			score = aliasScore
+		}
+	}
+	return score
+}
+
+// scoreText 对单个名称（及其拼音）与查询计算匹配分数。
+// 返回 -1 表示不匹配。分数越小匹配越好：
 //   - 0: 名称前缀匹配
 //   - 1: 拼音首字母前缀匹配
 //   - 2: 拼音全拼前缀匹配
 //   - 3: 名称包含匹配 / 拼音包含匹配
 //   - 4: 子序列匹配（如 "vsc" 匹配 "Visual Studio Code"）
-func matchScore(app *store.App, q string) int {
-	name := strings.ToLower(app.Name)
-	// 使用预处理的拼音（在 Load/Scan 时已生成）
-	pinyinFull := app.PinyinFull
-	pinyinFirst := app.PinyinFirst
-
+func scoreText(name, pinyinFull, pinyinFirst, q string) int {
 	// 1. 名称前缀匹配（最佳）
 	if strings.HasPrefix(name, q) {
 		return 0

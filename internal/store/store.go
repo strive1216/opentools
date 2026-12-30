@@ -22,7 +22,7 @@ type DB struct {
 
 // currentVersion 是当前数据库 schema 版本。
 // 每次迁移递增。
-const currentVersion = 2
+const currentVersion = 3
 
 // Open 打开或创建数据库文件。
 // 数据库位于用户数据目录下的 opentools.db。
@@ -112,6 +112,13 @@ func (db *DB) migrate() error {
 			return fmt.Errorf("迁移到 v2 失败: %w", err)
 		}
 		version = 2
+	}
+
+	if version < 3 {
+		if err := db.migrateV3(); err != nil {
+			return fmt.Errorf("迁移到 v3 失败: %w", err)
+		}
+		version = 3
 	}
 
 	// 更新到最新版本
@@ -214,6 +221,39 @@ func (db *DB) migrateV2() error {
 
 	// 设置当前版本
 	if _, err := tx.Exec("PRAGMA user_version = 2"); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// migrateV3 添加应用中文别名列（如 WeChat → 微信），支持中文检索。
+func (db *DB) migrateV3() error {
+	migrations := []string{
+		// 别名及小写形式、拼音（检索用），显示名称仍是 name
+		`ALTER TABLE apps ADD COLUMN alias TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE apps ADD COLUMN alias_lower TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE apps ADD COLUMN alias_py_full TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE apps ADD COLUMN alias_py_first TEXT NOT NULL DEFAULT ''`,
+
+		// 为 alias_lower 创建索引
+		`CREATE INDEX IF NOT EXISTS idx_apps_alias_lower ON apps(alias_lower)`,
+	}
+
+	// 使用事务确保迁移的原子性
+	tx, err := db.conn.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	for _, m := range migrations {
+		if _, err := tx.Exec(m); err != nil {
+			return fmt.Errorf("执行迁移 SQL 失败: %w\nSQL: %s", err, m)
+		}
+	}
+
+	// 设置当前版本
+	if _, err := tx.Exec("PRAGMA user_version = 3"); err != nil {
 		return err
 	}
 	return tx.Commit()
