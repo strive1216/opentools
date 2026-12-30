@@ -4,7 +4,7 @@
   以 # 或 // 开头的行是注释，不产生结果。
 -->
 <template name="calcpad">
-  <column grow="1">
+  <column grow="1" fill="true">
     <!-- 稿纸栏 -->
     <row padding="8 12" gap="8" align="center" :background="theme.surfaceHover">
       <row v-for="(s, i) in sheets" :key="s.name" padding="4 10" radius="6" :background="s.active ? theme.surface : 'transparent'" @click="selectSheet(i)">
@@ -19,14 +19,14 @@
     <divider />
 
     <!-- 编辑区 -->
-    <row grow="1">
-      <column grow="1">
+    <row grow="1" fill="true">
+      <column grow="1" fill="true">
         <text-area v-model="text" grow="1" monospace placeholder="每行一个算式，如：&#10;单价 = 86&#10;单价 * 45 + 10%" />
       </column>
 
       <divider />
 
-      <column grow="1">
+      <column grow="1" fill="true">
         <scroll grow="1">
           <column padding="8 12" gap="4">
             <text v-if="rowCount == 0" font-size="12" :color="theme.textMuted">在左侧输入算式，结果实时显示在这里</text>
