@@ -688,7 +688,17 @@ func (l *Launcher) appPath(i int) string {
 	if i < 0 || i >= len(l.results) {
 		return ""
 	}
-	return shortPath(l.results[i].App.Path)
+	path := l.results[i].App.Path
+	// 插件结果显示类别标签（原路径是 plugin:// 内部协议，不适合展示）
+	if strings.HasPrefix(path, "plugin://") || strings.HasPrefix(path, "plugin-item://") {
+		return "插件"
+	}
+	// macOS .app 包只显示所在目录名（如 Applications / Utilities），
+	// 避免展示整条英文长路径
+	if runtime.GOOS == "darwin" && strings.HasSuffix(path, ".app") {
+		return filepath.Base(filepath.Dir(path))
+	}
+	return shortPath(path)
 }
 
 func (l *Launcher) iconHandle(i int) string {
