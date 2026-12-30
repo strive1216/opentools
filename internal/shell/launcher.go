@@ -115,6 +115,8 @@ type Launcher struct {
 
 	quitting    bool
 	iconsLoaded bool // 图标是否已预加载完成（避免重复预加载）
+
+	prefersChinese bool // 用户首选语言是否为中文（列表优先展示中文别名）
 }
 
 // NewLauncher 创建启动器。
@@ -155,6 +157,15 @@ func (l *Launcher) Loader() *pluginsource.Loader {
 
 // Ready 在 MyGo 就绪后调用，初始化面板和快捷键。
 func (l *Launcher) Ready() {
+	// 检测用户首选语言（规范化的 BCP 47 标签，如 "zh-Hans-CN"），
+	// 中文用户在列表中优先展示应用的中文别名
+	for _, tag := range mygo.App.PreferredLanguages() {
+		if strings.HasPrefix(strings.ToLower(tag), "zh") {
+			l.prefersChinese = true
+			break
+		}
+	}
+
 	// 加载索引
 	if err := l.indexer.Load(); err != nil {
 		logx.Errorf("加载索引失败: %v", err)
@@ -665,7 +676,12 @@ func (l *Launcher) appName(i int) string {
 	if i < 0 || i >= len(l.results) {
 		return ""
 	}
-	return l.results[i].App.Name
+	// 中文用户优先展示中文别名（如 微信），否则展示原名称
+	app := l.results[i].App
+	if l.prefersChinese && app.Alias != "" {
+		return app.Alias
+	}
+	return app.Name
 }
 
 func (l *Launcher) appPath(i int) string {
