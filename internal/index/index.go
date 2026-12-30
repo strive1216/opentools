@@ -1,5 +1,6 @@
 // Package index 提供应用索引与搜索功能。
-// 负责扫描 Windows 开始菜单应用、生成拼音索引、执行搜索匹配。
+// 负责扫描系统应用（Windows 开始菜单 / macOS 与 Linux 的已安装应用）、
+// 生成拼音索引、执行搜索匹配。
 package index
 
 import (
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/egoist/mygo"
 	"github.com/mozillazg/go-pinyin"
 	"github.com/xuejike/opentools/internal/store"
 )
@@ -87,13 +89,23 @@ func (idx *Indexer) Load() error {
 // Scan 扫描系统应用并更新索引。
 // 在后台运行，完成后自动更新内存索引。
 func (idx *Indexer) Scan() error {
-	if runtime.GOOS != "windows" {
-		return nil // M1 只支持 Windows
-	}
-
-	apps, err := scanWindowsApps()
-	if err != nil {
-		return err
+	var apps []*store.App
+	if runtime.GOOS == "windows" {
+		var err error
+		if apps, err = scanWindowsApps(); err != nil {
+			return err
+		}
+	} else {
+		// macOS / Linux：使用 mygo 的跨平台应用枚举
+		// （macOS 枚举 /Applications、/System/Applications、~/Applications
+		// 及其子目录下的 .app 包，名称为本地化名称）
+		installed, err := mygo.Shell.InstalledApps()
+		if err != nil {
+			return err
+		}
+		for _, a := range installed {
+			apps = append(apps, &store.App{Path: a.Path, Name: a.Name, ID: a.ID})
+		}
 	}
 
 	// 生成拼音

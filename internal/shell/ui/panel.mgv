@@ -16,8 +16,8 @@
 
     <divider />
 
-    <!-- 结果列表（有搜索词时显示） -->
-    <box v-if="queryText() != ''" height="360">
+    <!-- 结果列表：有结果即显示（空查询时为全部应用，按使用频次排序） -->
+    <box v-if="resultCount() > 0" height="360">
       <list state="list" :count="resultCount()" @submit="openSelected">
         <item>
           <row padding="6 10" gap="12" align="center" radius="8"
@@ -38,8 +38,13 @@
       </list>
     </box>
 
+    <!-- 空状态：有搜索词但无匹配结果 -->
+    <row v-if="queryText() != '' && resultCount() == 0" padding="12 18" align="center">
+      <text font-size="13" :color="theme.textMuted">未找到匹配的应用</text>
+    </row>
+
     <!-- 底部栏 -->
-    <row padding="8 18" height="36" gap="16" align="center" v-if="queryText() != ''" >
+    <row padding="8 18" height="36" gap="16" align="center" v-if="resultCount() > 0" >
       <text font-size="11" :color="theme.textMuted">↑↓ 选择</text>
       <text font-size="11" :color="theme.textMuted">Enter 打开</text>
       <text font-size="11" :color="theme.textMuted">Tab 操作菜单</text>

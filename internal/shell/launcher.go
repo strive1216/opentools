@@ -175,6 +175,9 @@ func (l *Launcher) Ready() {
 		// 预加载图标在 UI 线程执行（需访问 dm 和 iconsLoaded）
 		mygo.RunOnMain(func() {
 			l.preloadIcons()
+			// 扫描完成后再刷新一次搜索：首次启动时索引为空，面板可能
+			// 在扫描完成前就已显示，不刷新会停留在空列表状态
+			l.scheduleSearch(l.query)
 		})
 	}()
 
@@ -471,13 +474,28 @@ func (l *Launcher) view(c *ui.Context) {
 }
 
 // renderDefaultLayout 默认布局：搜索框 + 结果列表，窗口高度随内容自适应。
+// 注：不用 FitWindow/FitWindowAnimated——当前 mygo-dsl 版本未实现模板的
+// auto-height 属性（NeedsAutoHeight 恒为 false，二者都在入口直接返回），
+// 窗口会永远停在初始高度。改为每帧按内容测量值直接设置窗口高度：
+// 尺寸一致时（阈值 1px）不调用，自动收敛。
 func (l *Launcher) renderDefaultLayout(c *ui.Context) {
 	l.panelDoc.Render(c, "panel")
 
-	// 自动调整窗口高度（根据内容测量值，带动画过渡）
 	if w := l.dm.CurrentWindow(); w != nil {
-		l.panelDoc.FitWindowAnimated(w, "panel", 150*time.Millisecond)
+		if _, h, ok := l.panelDoc.ContentSize("panel"); ok && h > 0 {
+			if _, ch := w.ContentSize(); absInt(int(h)-ch) > 1 {
+				w.SetContentSize(panelWidth, int(h))
+			}
+		}
 	}
+}
+
+// absInt 返回整数的绝对值。
+func absInt(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
 }
 
 // renderPluginLayout 插件 UI 布局：顶部面包屑胶囊（插件名 / 功能名 ×），
