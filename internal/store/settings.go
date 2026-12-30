@@ -59,7 +59,7 @@ func (db *DB) GetSetting(key string) (string, bool, error) {
 }
 
 // SetSetting 设置一个键值对。
-// 同时更新修改时间和设备 ID。
+// 同时更新修改时间和设备 ID；成功后触发 OnSettingChange 注册的回调。
 func (db *DB) SetSetting(key, value string) error {
 	deviceID, err := db.DeviceID()
 	if err != nil {
@@ -74,7 +74,29 @@ func (db *DB) SetSetting(key, value string) error {
 			updated_at = excluded.updated_at,
 			device_id = excluded.device_id
 	`, key, value, NowUnix(), deviceID)
+	if err == nil {
+		db.notifySettingChange(key, value)
+	}
 	return err
+}
+
+// OnSettingChange 注册设置变更回调。回调在后台 goroutine 中触发，
+// 用于宿主对个别设置（如主题）做出实时响应。
+func (db *DB) OnSettingChange(fn func(key, value string)) {
+	db.changeMu.Lock()
+	db.changeCbs = append(db.changeCbs, fn)
+	db.changeMu.Unlock()
+}
+
+// notifySettingChange 在后台 goroutine 依次触发全部设置变更回调。
+func (db *DB) notifySettingChange(key, value string) {
+	db.changeMu.Lock()
+	cbs := make([]func(key, value string), len(db.changeCbs))
+	copy(cbs, db.changeCbs)
+	db.changeMu.Unlock()
+	for _, fn := range cbs {
+		go fn(key, value)
+	}
 }
 
 // GetSettingWithDefault 获取设置值，如果不存在则返回默认值并保存。

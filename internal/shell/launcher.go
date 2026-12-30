@@ -166,6 +166,26 @@ func (l *Launcher) Ready() {
 		}
 	}
 
+	// 主题设置：启动时应用已保存的选择，设置插件保存后立即生效
+	applyTheme := func(v string) {
+		switch v {
+		case "浅色":
+			mygo.Theme.SetSource(mygo.ThemeLight)
+		case "深色":
+			mygo.Theme.SetSource(mygo.ThemeDark)
+		default:
+			mygo.Theme.SetSource(mygo.ThemeSystem)
+		}
+	}
+	if v, _, _ := l.db.GetSetting("theme"); v != "" {
+		applyTheme(v)
+	}
+	l.db.OnSettingChange(func(key, value string) {
+		if key == "theme" {
+			applyTheme(value)
+		}
+	})
+
 	// 加载索引
 	if err := l.indexer.Load(); err != nil {
 		logx.Errorf("加载索引失败: %v", err)

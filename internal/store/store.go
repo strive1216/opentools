@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -18,6 +19,10 @@ import (
 type DB struct {
 	conn *sql.DB
 	path string
+
+	// 设置变更监听（OnSettingChange 注册，SetSetting 触发）
+	changeMu  sync.Mutex
+	changeCbs []func(key, value string)
 }
 
 // currentVersion 是当前数据库 schema 版本。
