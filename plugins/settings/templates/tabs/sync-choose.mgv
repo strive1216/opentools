@@ -2,22 +2,22 @@
 <component name="sync-choose">
   <column grow="1" padding="24 28" gap="12">
     <column gap="6">
-      <text font-size="22" bold>同步</text>
+      <text font-size="22" bold :color="theme.text">同步</text>
       <text font-size="13" :color="theme.textMuted">在多台电脑之间同步设置、插件开关和插件数据。数据在本机加密后再上传，服务端只能看到密文。</text>
     </column>
-    <text font-size="13" bold padding="8 0 0 0">选择同步后端</text>
+    <text font-size="13" bold padding="8 0 0 0" :color="theme.text">选择同步后端</text>
 
     <settings:backend-card code="webdav" name="WebDAV" badge="推荐 · 坚果云"
                            desc="最省事：注册即用，有免费额度。也支持 Nextcloud、群晖、Alist 等自定义地址。">
-      <row width="44" height="44" radius="10" align="center" background="#E8F0FE">
-        <icon name="cloud" size="22" color="#2563EB" />
+      <row width="44" height="44" radius="10" align="center" :background="theme.accent.alpha(0.15)">
+        <icon name="cloud" size="22" :color="theme.accent" />
       </row>
     </settings:backend-card>
 
     <settings:backend-card code="s3" name="S3 协议" badge="对象存储"
                            desc="七牛云 Kodo、AWS S3、Cloudflare R2、MinIO、阿里 OSS、腾讯 COS 等（路径风格访问）。">
-      <row width="44" height="44" radius="10" align="center" background="#FFF4E0">
-        <icon name="database" size="22" color="#D97706" />
+      <row width="44" height="44" radius="10" align="center" :background="theme.warning.alpha(0.15)">
+        <icon name="database" size="22" :color="theme.warning" />
       </row>
     </settings:backend-card>
 
@@ -33,12 +33,12 @@
 <!-- 后端选择卡片：<slot /> 插入左侧图标块 -->
 <component name="backend-card" props="code:string, name:string, badge:string, desc:string">
   <row padding="14 16" gap="14" radius="10" align="center" @click="selectBackend(code)"
-       background="#FFFFFF" :border="backend == code ? theme.accent : theme.border">
+       :background="theme.surface" :border="backend == code ? theme.accent : theme.border">
     <slot />
     <column grow="1" gap="4">
       <row gap="8" align="center">
-        <text font-size="15" bold>{{ name }}</text>
-        <row padding="2 8" radius="9" background="#DCFCE7"><text font-size="11" bold color="#15803D">{{ badge }}</text></row>
+        <text font-size="15" bold :color="theme.text">{{ name }}</text>
+        <row padding="2 8" radius="9" :background="theme.accent.alpha(0.15)"><text font-size="11" bold :color="theme.accent">{{ badge }}</text></row>
       </row>
       <text font-size="12" :color="theme.textMuted">{{ desc }}</text>
     </column>

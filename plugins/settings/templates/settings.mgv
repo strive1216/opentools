@@ -3,14 +3,18 @@
   布局组件 settings:layout 提供左侧导航与右侧内容区，各 tab 组件通过 <slot /> 插入内容区：
     components/layout.mgv   布局、导航项
     tabs/*.mgv              各 tab 内容
+  根节点用 column grow="1" 撑满插件内容区，否则布局行高度塌陷、
+  侧边栏缩在左下角、四周留出大片窗口底色。
 -->
 <template name="settings">
-  <settings:layout>
-    <settings:general v-if="section == 'general'" />
-    <settings:shortcuts v-if="section == 'shortcuts'" />
-    <settings:plugin-detail v-if="section == 'plugins' && detail" />
-    <settings:plugins v-if="section == 'plugins' && !detail" />
-    <settings:sync v-if="section == 'sync'" />
-    <settings:placeholder v-if="section == 'about'" title="关于" desc="openTools · MIT License。设置与同步由内置的“设置”插件提供。" />
-  </settings:layout>
+  <column grow="1">
+    <settings:layout>
+      <settings:general v-if="section == 'general'" />
+      <settings:shortcuts v-if="section == 'shortcuts'" />
+      <settings:plugin-detail v-if="section == 'plugins' && detail" />
+      <settings:plugins v-if="section == 'plugins' && !detail" />
+      <settings:sync v-if="section == 'sync'" />
+      <settings:placeholder v-if="section == 'about'" title="关于" desc="openTools · MIT License。设置与同步由内置的“设置”插件提供。" />
+    </settings:layout>
+  </column>
 </template>

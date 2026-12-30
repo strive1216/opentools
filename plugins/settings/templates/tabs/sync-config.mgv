@@ -4,61 +4,61 @@
     <column padding="24 28" gap="14">
       <row gap="6" align="center" @click="prevStep">
         <icon name="chevron-left" size="18" :color="theme.textMuted" />
-        <text font-size="22" bold>配置 · {{ backendName }}</text>
+        <text font-size="22" bold :color="theme.text">配置 · {{ backendName }}</text>
       </row>
 
-      <column v-if="backend == 'webdav'" radius="10" :border="theme.border" background="#FFFFFF" padding="16" gap="12">
+      <column v-if="backend == 'webdav'" radius="10" :border="theme.border" :background="theme.surface" padding="16" gap="12">
         <column gap="6">
-          <text font-size="13" bold>服务地址</text>
+          <text font-size="13" bold :color="theme.text">服务地址</text>
           <text-input v-model="serverURL" placeholder="https://dav.jianguoyun.com/dav/" />
         </column>
         <column gap="6">
-          <text font-size="13" bold>用户名</text>
+          <text font-size="13" bold :color="theme.text">用户名</text>
           <text-input v-model="username" placeholder="坚果云账号邮箱" />
         </column>
         <column gap="6">
-          <text font-size="13" bold>应用密码</text>
+          <text font-size="13" bold :color="theme.text">应用密码</text>
           <text-input v-model="password" password placeholder="坚果云「安全选项 → 第三方应用管理」中生成" />
         </column>
       </column>
 
-      <column v-if="backend == 's3'" radius="10" :border="theme.border" background="#FFFFFF" padding="16" gap="12">
+      <column v-if="backend == 's3'" radius="10" :border="theme.border" :background="theme.surface" padding="16" gap="12">
         <column gap="6">
-          <text font-size="13" bold>Endpoint</text>
+          <text font-size="13" bold :color="theme.text">Endpoint</text>
           <text-input v-model="endpoint" placeholder="https://s3.cn-east-1.qiniucs.com" />
         </column>
         <row gap="12">
           <column gap="6" grow="1">
-            <text font-size="13" bold>Bucket</text>
+            <text font-size="13" bold :color="theme.text">Bucket</text>
             <text-input v-model="bucket" placeholder="my-bucket" />
           </column>
           <column gap="6" grow="1">
-            <text font-size="13" bold>Region</text>
+            <text font-size="13" bold :color="theme.text">Region</text>
             <text-input v-model="region" placeholder="us-east-1" />
           </column>
         </row>
         <column gap="6">
-          <text font-size="13" bold>Access Key</text>
+          <text font-size="13" bold :color="theme.text">Access Key</text>
           <text-input v-model="accessKey" />
         </column>
         <column gap="6">
-          <text font-size="13" bold>Secret Key</text>
+          <text font-size="13" bold :color="theme.text">Secret Key</text>
           <text-input v-model="secretKey" password />
         </column>
       </column>
 
-      <column radius="10" :border="theme.border" background="#FFFFFF" padding="16" gap="12">
+      <column radius="10" :border="theme.border" :background="theme.surface" padding="16" gap="12">
         <column gap="6">
-          <text font-size="13" bold>远端目录</text>
+          <text font-size="13" bold :color="theme.text">远端目录</text>
           <text-input v-model="folder" placeholder="opentools-sync" />
         </column>
         <column gap="6">
-          <text font-size="13" bold>同步口令</text>
+          <text font-size="13" bold :color="theme.text">同步口令</text>
           <text-input v-model="passphrase" password placeholder="至少 8 个字符，所有设备使用同一个口令" />
           <text font-size="11" :color="theme.textMuted">口令用于本机加密，不会上传；忘记口令将无法解密远端数据。</text>
         </column>
         <column gap="6">
-          <text font-size="13" bold>本机名称</text>
+          <text font-size="13" bold :color="theme.text">本机名称</text>
           <text-input v-model="deviceName" placeholder="办公室电脑" />
         </column>
       </column>

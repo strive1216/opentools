@@ -3,27 +3,27 @@
   <scroll grow="1">
     <column padding="24 28" gap="16">
       <row gap="6" align="center">
-        <row gap="4" padding="4 8" radius="6" background="#F3F4F6" align="center" @click="backToList">
-          <icon name="chevron-left" size="14" color="#3B6CF6" />
-          <text font-size="13" color="#3B6CF6">插件</text>
+        <row gap="4" padding="4 8" radius="6" :background="theme.surfaceHover" align="center" @click="backToList">
+          <icon name="chevron-left" size="14" :color="theme.accent" />
+          <text font-size="13" :color="theme.accent">插件</text>
         </row>
         <icon name="chevron-right" size="12" :color="theme.textMuted" />
-        <text font-size="13">{{ d.name }}</text>
+        <text font-size="13" :color="theme.text">{{ d.name }}</text>
       </row>
 
-      <row padding="20" gap="16" align="center" radius="10" :border="theme.border" background="#FFFFFF">
+      <row padding="20" gap="16" align="center" radius="10" :border="theme.border" :background="theme.surface">
         <row width="56" height="56" radius="12" :background="d.iconBg" align="center">
           <icon :name="d.icon" size="28" :color="d.iconColor" />
         </row>
         <column grow="1" gap="4">
           <row gap="8" align="center">
-            <text font-size="18" bold>{{ d.name }}</text>
+            <text font-size="18" bold :color="theme.text">{{ d.name }}</text>
             <text font-size="12" :color="theme.textMuted">{{ d.version }}</text>
-            <row v-if="d.running" gap="4" padding="2 6" radius="4" background="#ECFDF5" align="center">
-              <text font-size="11" color="#059669">运行中</text>
+            <row v-if="d.running" gap="4" padding="2 6" radius="4" :background="theme.success.alpha(0.15)" align="center">
+              <text font-size="11" :color="theme.success">运行中</text>
             </row>
-            <row v-if="d.builtin" gap="4" padding="2 6" radius="4" background="#EFF6FF" align="center">
-              <text font-size="11" color="#3B6CF6">内置</text>
+            <row v-if="d.builtin" gap="4" padding="2 6" radius="4" :background="theme.accent.alpha(0.15)" align="center">
+              <text font-size="11" :color="theme.accent">内置</text>
             </row>
           </row>
           <text font-size="12" :color="theme.textMuted">作者：{{ d.author }}</text>
@@ -33,19 +33,19 @@
         <button v-if="!d.enabled" variant="primary" @click="enablePlugin(d.index)">启用</button>
       </row>
 
-      <column radius="10" :border="theme.border" background="#FFFFFF">
+      <column radius="10" :border="theme.border" :background="theme.surface">
         <row padding="14 16" align="center">
-          <text font-size="15" bold>插件简介</text>
+          <text font-size="15" bold :color="theme.text">插件简介</text>
         </row>
         <divider />
         <column padding="16" gap="8">
-          <text font-size="13" color="#4B5563">{{ d.desc }}</text>
+          <text font-size="13" :color="theme.textMuted">{{ d.desc }}</text>
         </column>
       </column>
 
-      <column radius="10" :border="theme.border" background="#FFFFFF">
+      <column radius="10" :border="theme.border" :background="theme.surface">
         <row padding="14 16" align="center">
-          <text font-size="15" bold grow="1">权限设置</text>
+          <text font-size="15" bold grow="1" :color="theme.text">权限设置</text>
           <text font-size="11" :color="theme.textMuted">授权决定会保存，重启后保持</text>
         </row>
         <divider />
@@ -53,7 +53,7 @@
         <column v-for="(pm, j) in perms" :key="pm.code">
           <row padding="12 16" gap="12" align="center">
             <column grow="1" gap="2">
-              <text font-size="13" bold>{{ pm.name }}</text>
+              <text font-size="13" bold :color="theme.text">{{ pm.name }}</text>
               <text font-size="11" :color="theme.textMuted">{{ pm.code }} · {{ pm.desc }}</text>
             </column>
             <button v-if="pm.granted" variant="outline" @click="revokePermission(d.index, pm.code)">撤销</button>

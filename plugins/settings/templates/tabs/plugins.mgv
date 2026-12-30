@@ -2,8 +2,8 @@
 <component name="plugins">
   <scroll grow="1">
     <column padding="24 28" gap="16">
-      <text font-size="22" bold>插件</text>
-      <column radius="10" :border="theme.border" background="#FFFFFF">
+      <text font-size="22" bold :color="theme.text">插件</text>
+      <column radius="10" :border="theme.border" :background="theme.surface">
         <column v-for="(p, i) in plugins" :key="p.id">
           <row padding="14 16" gap="12" align="center">
             <row width="40" height="40" radius="8" :background="p.iconBg" align="center" @click="showPluginDetail(p.i)">
@@ -11,13 +11,13 @@
             </row>
             <column grow="1" gap="2" @click="showPluginDetail(p.i)">
               <row gap="8" align="center">
-                <text font-size="14" bold>{{ p.name }}</text>
+                <text font-size="14" bold :color="theme.text">{{ p.name }}</text>
                 <text font-size="11" :color="theme.textMuted">{{ p.version }}</text>
-                <row v-if="p.running" gap="4" padding="2 6" radius="4" background="#ECFDF5" align="center">
-                  <text font-size="11" color="#059669">运行中</text>
+                <row v-if="p.running" gap="4" padding="2 6" radius="4" :background="theme.success.alpha(0.15)" align="center">
+                  <text font-size="11" :color="theme.success">运行中</text>
                 </row>
-                <row v-if="!p.enabled" gap="4" padding="2 6" radius="4" background="#F3F4F6" align="center">
-                  <text font-size="11" color="#6B7280">已禁用</text>
+                <row v-if="!p.enabled" gap="4" padding="2 6" radius="4" :background="theme.surfaceHover" align="center">
+                  <text font-size="11" :color="theme.textMuted">已禁用</text>
                 </row>
               </row>
               <text font-size="12" :color="theme.textMuted">{{ p.desc }}</text>

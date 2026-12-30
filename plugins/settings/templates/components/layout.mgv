@@ -1,7 +1,8 @@
-<!-- 设置界面布局：左侧导航 + 右侧内容区（<slot /> 插入当前 tab） -->
+<!-- 设置界面布局：左侧导航 + 右侧内容区（<slot /> 插入当前 tab）。
+     背景全部用主题 token，禁止硬编码色值（深浅色主题都要成立） -->
 <component name="layout">
   <row grow="1">
-    <column width="200" padding="12 12" gap="2" background="#F1F2F4">
+    <column width="200" fill="true" padding="12 12" gap="2" :background="theme.surfaceHover">
       <text font-size="11" :color="theme.textMuted" padding="0 0 6 0">设置</text>
       <settings:nav-item code="general" label="通用" icon="settings" />
       <settings:nav-item code="shortcuts" label="快捷键" icon="keyboard" />
@@ -9,7 +10,7 @@
       <settings:nav-item code="sync" label="同步" icon="sync" />
       <settings:nav-item code="about" label="关于" icon="info" />
     </column>
-    <column grow="1" background="#FAFAFB">
+    <column grow="1" fill="true" :background="theme.background">
       <slot />
     </column>
   </row>
@@ -27,7 +28,7 @@
 <!-- 静态说明页 -->
 <component name="placeholder" props="title:string, desc:string">
   <column padding="24 28" gap="8">
-    <text font-size="22" bold>{{ title }}</text>
+    <text font-size="22" bold :color="theme.text">{{ title }}</text>
     <text font-size="13" :color="theme.textMuted">{{ desc }}</text>
   </column>
 </component>

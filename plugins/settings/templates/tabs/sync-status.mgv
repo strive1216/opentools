@@ -3,25 +3,25 @@
   <scroll grow="1">
     <column padding="24 28" gap="14">
       <row gap="8" align="center">
-        <text font-size="22" bold grow="1">同步</text>
+        <text font-size="22" bold grow="1" :color="theme.text">同步</text>
         <button variant="primary" @click="syncNow">{{ isSyncing ? '同步中…' : '立即同步' }}</button>
       </row>
 
-      <row padding="16" gap="14" radius="10" align="center" :border="theme.border" background="#FFFFFF">
+      <row padding="16" gap="14" radius="10" align="center" :border="theme.border" :background="theme.surface">
         <column grow="1" gap="4">
-          <text font-size="15" bold>{{ syncStatus }}</text>
+          <text font-size="15" bold :color="theme.text">{{ syncStatus }}</text>
           <text font-size="12" :color="theme.textMuted">{{ syncSummary }}</text>
         </column>
         <icon name="lock" size="14" :color="theme.textMuted" />
         <text font-size="12" :color="theme.textMuted">端到端加密</text>
       </row>
 
-      <text font-size="13" bold padding="6 0 0 0">同步范围</text>
-      <column radius="10" :border="theme.border" background="#FFFFFF">
+      <text font-size="13" bold padding="6 0 0 0" :color="theme.text">同步范围</text>
+      <column radius="10" :border="theme.border" :background="theme.surface">
         <row padding="12 16" gap="10" align="center">
           <icon name="settings" size="16" :color="theme.textMuted" />
           <column grow="1" gap="2">
-            <text font-size="14">宿主设置</text>
+            <text font-size="14" :color="theme.text">宿主设置</text>
             <text font-size="11" :color="theme.textMuted">主题、搜索历史、全局快捷键（开机启动不同步）</text>
           </column>
           <switch v-model="syncHost" hide-label />
@@ -29,7 +29,7 @@
         <divider />
         <row padding="12 16" gap="10" align="center">
           <icon name="puzzle" size="16" :color="theme.textMuted" />
-          <text font-size="14" grow="1">插件启用状态</text>
+          <text font-size="14" grow="1" :color="theme.text">插件启用状态</text>
           <switch v-model="syncFlags" hide-label />
         </row>
         <column v-for="(sp, i) in syncPlugins" :key="sp.id">
@@ -37,7 +37,7 @@
           <row padding="12 16" gap="10" align="center">
             <icon name="database" size="16" :color="theme.textMuted" />
             <column grow="1" gap="2">
-              <text font-size="14">{{ sp.name }} · 插件数据</text>
+              <text font-size="14" :color="theme.text">{{ sp.name }} · 插件数据</text>
               <text font-size="11" :color="theme.textMuted">{{ sp.what }}</text>
             </column>
             <button :variant="sp.on ? 'primary' : 'outline'" @click="toggleSyncPlugin(sp.id)">{{ sp.on ? '已开启' : '未开启' }}</button>
@@ -46,18 +46,18 @@
       </column>
       <text font-size="11" :color="theme.textMuted">插件在 plugin.json 的 sync 字段声明可同步的数据；设置插件只能读写这些声明范围内的数据。</text>
 
-      <text font-size="13" bold padding="6 0 0 0">设备</text>
-      <column radius="10" :border="theme.border" background="#FFFFFF">
+      <text font-size="13" bold padding="6 0 0 0" :color="theme.text">设备</text>
+      <column radius="10" :border="theme.border" :background="theme.surface">
         <row padding="12 16" gap="10" align="center">
           <icon name="monitor" size="16" :color="theme.accent" />
-          <text font-size="14" grow="1">{{ deviceName }}（本机）</text>
+          <text font-size="14" grow="1" :color="theme.text">{{ deviceName }}（本机）</text>
           <text font-size="12" :color="theme.textMuted">{{ lastSync }}</text>
         </row>
         <column v-for="(pe, i) in peers" :key="pe.name">
           <divider />
           <row padding="12 16" gap="10" align="center">
             <icon name="monitor" size="16" :color="theme.textMuted" />
-            <text font-size="14" grow="1">{{ pe.name }}</text>
+            <text font-size="14" grow="1" :color="theme.text">{{ pe.name }}</text>
             <text font-size="12" :color="theme.textMuted">{{ pe.when }}</text>
           </row>
         </column>
